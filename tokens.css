@@ -1,0 +1,32 @@
+/* Brand values come from the public site's site.css. Groups marked "admin" are additions for this dashboard. */
+:root{color-scheme:light;
+/* brand */
+--deep:#0c2427;--water:#12383d;--sky:#2b6a6a;--mist:#dbe9e5;--coral:#ff8a65;--coral-hover:#ffa384;--foam:#eef6f3;--soft:#a9c8c3;
+/* surfaces and lines (admin) */
+--page:#f2f7f5;--surface:#fff;--hover:#f7fbf9;--line:#d3e1dd;--line-strong:#7d9995;--line-dark:#2a4d50;
+/* text */
+--heading:var(--deep);--text:#1b3538;--muted:#4c6764;--inverse:var(--foam);
+/* type */
+--display:Marcellus,Georgia,serif;--sans:Manrope,system-ui,sans-serif;
+--t-xs:12px;--t-sm:13px;--t-body:15px;--t-h2:21px;--t-h1:clamp(32px,4vw,42px);--t-figure:32px;
+--medium:500;--semibold:600;--bold:700;
+/* space, shape, depth, motion */
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+--r-sm:6px;--r-md:10px;--r:12px;--r-pill:999px;
+--shadow:0 12px 36px -12px rgba(12,36,39,.32);
+--ease:cubic-bezier(.16,1,.3,1);
+--ring:var(--sky);
+/* buttons and fields (admin) */
+--danger:#a3262f;--danger-hover:#86202a;
+/* booking and inquiry statuses (admin): background, then text */
+--new-bg:#ffe3d9;--new:#86301a;
+--review-bg:#f9ebc9;--review:#674700;
+--quote-bg:#dbe7f6;--quote:#234b78;
+--deposit-bg:#eae2f4;--deposit:#553a80;
+--confirmed-bg:#cfe9e2;--confirmed:#124f4a;
+--progress-bg:var(--sky);--progress:#fff;
+--done-bg:#e4ebe9;--done:#3b524f;
+--cancelled-bg:#f8dddd;--cancelled:#87202a;
+/* charts (admin): one brand hue, because each chart shows a single series */
+--mark:var(--sky);--grid:#e3ece9}
+/* Breakpoints live in admin.css, since media queries cannot read variables: 1280px tables become cards, 1100px the sidebar becomes a drawer, 760px phone. */
