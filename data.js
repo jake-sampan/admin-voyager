@@ -1,70 +1,76 @@
-/* Sample data and the rules that work on it. Everything here is fictional. A WordPress API would replace the records. */
+/* The records and the rules that work on them. Yachts, services, destinations and events are the public site's own content;
+   guests, bookings, inquiries and their figures are fictional. A WordPress API would replace them all. */
 const TODAY = '2026-12-18'; // the demo's fixed "today", so the sample records always make sense together
 
 const INQUIRY_STATUSES = ['New', 'Contacted', 'Qualified', 'Quote Sent', 'Closed']; // Converted is set by converting
 const STATUSES = ['New Inquiry', 'Under Review', 'Quote Sent', 'Awaiting Deposit', 'Confirmed', 'In Progress', 'Completed', 'Cancelled'];
 const PAYMENTS = { 'Unpaid': 0, 'Deposit Pending': 0, 'Partially Paid': .3, 'Paid': 1, 'Refunded': 0 }; // share of the total received
 
-const [AZ, SO, HO] = ['M/Y Azure', 'M/Y Solstice', 'M/Y Horizon'];
-const [PRIVATE, DAY, MULTI, SUNSET, OCCASION] = ['Private Yacht Charter', 'Day Charter', 'Multi-Day Charter', 'Sunset Cruise', 'Special Occasion Charter'];
-const [SEA, SJI, VIC, DES, AK] = ['Seattle and Puget Sound', 'San Juan Islands', 'Victoria and the Gulf Islands', 'Desolation Sound', 'Southeast Alaska'];
+const VOYAGER = 'Voyager';
+const [SUNSET, BRUNCH, PARTY, LAKE, WEDDING, SOUND, NORTH] = ['Sunset cruise', 'Champagne brunch', 'Party at the dock', 'Lake Washington tour', 'Weddings and engagements', 'Seattle and Puget Sound', 'The San Juans to Alaska'];
+const [SEA, SJI, VIC, DES, AK] = ['Seattle and Puget Sound', 'San Juan Islands', 'Victoria, Vancouver and the Gulf Islands', 'Desolation Sound', 'Southeast Alaska'];
 
 const MEDIA = Object.entries({
-  'Yacht': 'sunset-yacht.webp pilothouse.jpg wedding-aerial.webp foredeck.jpg upper-deck.jpg deck-bar.jpg sunpad.jpg salon.jpg stateroom.jpg bow-morning.webp',
-  'Destinations': 'skyline-night.webp bell-harbor.jpg bridge-sunset.webp roche-harbor-dusk.webp orcas.webp victoria.webp butchart-gardens.webp toba-inlet.webp chatterbox-falls.webp dawes-glacier.webp',
-  'Events': 'parade-lights.webp independence-day.jpg couple-sunset.webp',
+  'Yacht': 'sunset-yacht.webp pilothouse.jpg wedding-aerial.webp foredeck.jpg upper-deck.jpg deck-bar.jpg sunpad.jpg salon.jpg stateroom.jpg bow-morning.webp hero-poster.jpg guests-on-deck.jpg',
+  'Destinations': 'skyline-night.webp bell-harbor.jpg bridge-sunset.webp roche-harbor-dusk.webp orcas.webp victoria.webp butchart-gardens.webp toba-inlet.webp chatterbox-falls.webp dawes-glacier.webp wake.jpg west-vancouver-island.jpg bc-sunrise.jpg misty-fjord-ak.jpg lake-washington.webp',
+  'Events': 'parade-lights.webp independence-day.jpg couple-sunset.webp seafair.jpg husky-stadium.webp marina-aerial.webp',
   'On board': 'dinner-plate.webp water-toys.webp',
 }).flatMap(([category, files]) => files.split(' ').map(file => ({ file, category })));
 
+/* What the public site already says, word for word. An id matches the place on the public page that shows the record,
+   and page is its own page there. A highlight is "Place: what to do there". Edits are saved by collections.js. */
 const YACHTS = [
-  { name: AZ, type: 'Motor yacht', capacity: 12, feet: 90, cabins: 4, price: 10500, status: 'Published', image: 'pilothouse.jpg', gallery: ['foredeck.jpg', 'salon.jpg', 'stateroom.jpg'], description: 'The largest of the three, with a covered upper deck for long lunches.', amenities: ['Upper deck bar', 'Two kayaks', 'Paddleboards', 'Chef’s galley'], availability: 'Alaska season runs June to August.' },
-  { name: SO, type: 'Motor yacht', capacity: 10, feet: 82, cabins: 3, price: 9200, status: 'Published', image: 'sunset-yacht.webp', gallery: ['upper-deck.jpg', 'deck-bar.jpg'], description: 'A quiet long-distance cruiser, best for island trips of three nights or more.', amenities: ['Bow lounge', 'Heated deck', 'Fishing gear'], availability: 'In the yard for service during March.' },
-  { name: HO, type: 'Express yacht', capacity: 8, feet: 64, cabins: 2, price: 6800, status: 'Published', image: 'wedding-aerial.webp', gallery: ['sunpad.jpg'], description: 'Fast and easy to berth, for day trips and sunset cruises.', amenities: ['Sun pads', 'Swim platform'], availability: '' },
+  { id: 'voyager', name: VOYAGER, headline: 'Ninety feet, all yours', type: 'Motor yacht', capacity: 12, sleeps: 6, feet: 90, cabins: 3, price: 9000, status: 'Published', image: 'sunset-yacht.webp', gallery: ['foredeck.jpg', 'salon.jpg', 'stateroom.jpg'], description: 'Voyager was the first of Ocean Alexander’s 90R Revolution series. You charter the whole yacht, with her captain and crew.', amenities: ['Wi-Fi', 'Sonos throughout', 'streaming TV', 'water toys'], availability: '' },
 ];
 const SERVICES = [
-  { name: PRIVATE, duration: '2 to 5 nights', price: 9200, status: 'Published', image: 'bow-morning.webp', description: 'The whole yacht and crew, on a route planned with the guest.', features: ['Captain and crew', 'Route planning', 'Meals on board'] },
-  { name: DAY, duration: '8 hours', price: 12500, status: 'Published', image: 'bridge-sunset.webp', description: 'Out after breakfast and home for dinner, through the Ballard Locks.', features: ['Captain and crew', 'Lunch', 'Water toys'] },
-  { name: MULTI, duration: '4 to 10 nights', price: 48000, status: 'Published', image: 'toba-inlet.webp', description: 'Longer trips north, with a new anchorage most nights.', features: ['Captain and crew', 'All meals', 'Kayaks and paddleboards', 'Shore trips'] },
-  { name: SUNSET, duration: '4 hours', price: 9800, status: 'Published', image: 'couple-sunset.webp', description: 'An evening on the Sound, timed around the sunset.', features: ['Captain and crew', 'Drinks and small plates'] },
-  { name: OCCASION, duration: 'Flexible', price: 21000, status: 'Draft', image: 'dinner-plate.webp', description: 'Birthdays, anniversaries, proposals and company evenings.', features: ['Event planning', 'Custom menu', 'Flowers and music on request'] },
+  { id: 'sunset-cruise', page: 'sunset-cruise', name: SUNSET, duration: 'Half day', capacity: 12, price: 9000, status: 'Published', image: 'hero-poster.jpg', description: 'Through the Montlake Cut and along Lake Washington, back on Lake Union as the skyline turns gold.', features: ['Montlake Cut', 'Lake Washington', 'Lake Union at sunset'] },
+  { id: 'champagne-brunch', page: 'champagne-brunch', name: BRUNCH, duration: 'Half day', capacity: 12, price: 9000, status: 'Published', image: 'salon.jpg', description: 'Pastries, omelets made to order and a spritz in hand while Seattle’s waterfront homes go by.', features: ['Pastries', 'Omelets made to order', 'Spritz'] },
+  { id: 'dinner-extravaganza', page: 'dinner-extravaganza', name: 'Dinner extravaganza', duration: 'Half day', capacity: 6, price: 9000, status: 'Published', image: 'deck-bar.jpg', description: 'A menu of several courses from an award-winning chef, with wines to match and the city lit up outside.', features: ['Several courses', 'Matched wines'] },
+  { id: 'spa-on-the-seas', page: 'spa-on-the-seas', name: 'Spa on the seas', duration: 'Half day or full day', capacity: 12, price: 9000, status: 'Published', image: 'sunpad.jpg', description: 'Couples massages, facials and body treatments, with therapists on board and nowhere to be.', features: ['Couples massages', 'Facials', 'Body treatments'] },
+  { id: 'party-at-the-dock', page: 'party-at-the-dock', name: PARTY, duration: 'Half day or full day', capacity: 12, price: 9000, status: 'Published', image: 'guests-on-deck.jpg', description: 'Lake Union as your venue, with seaplanes landing behind you. Guests come and go as they like.', features: ['Lake Union dock', 'Guests come and go'] },
+  { id: 'lake-washington-tour', page: 'lake-washington-tour', name: LAKE, duration: 'Half day or full day', capacity: 12, price: 9000, status: 'Published', image: 'lake-washington.webp', description: 'Landmark homes, floating bridges and a swim at Andrews Bay, with the crew telling the stories.', features: ['Landmark homes', 'Floating bridges', 'Swim at Andrews Bay'] },
+  { id: 'weddings-engagements', page: 'weddings-engagements', name: WEDDING, duration: 'Full day', capacity: 6, price: 14000, status: 'Published', image: 'bc-sunrise.jpg', description: 'A proposal in a quiet cove, vows on the bow, or a honeymoon that simply keeps going.', features: ['Proposals', 'Vows on the bow', 'Honeymoons'] },
+  { id: 'seattle-puget-sound', page: 'seattle-puget-sound', name: SOUND, duration: 'Several days or weeks', capacity: 6, price: 17000, status: 'Published', image: 'bell-harbor.jpg', description: 'Out through the Ballard Locks to harbor towns, orcas and views of the Olympic Mountains.', features: ['Ballard Locks', 'Harbor towns', 'Orcas'] },
+  { id: 'san-juans-to-alaska', page: 'san-juans-to-alaska', name: NORTH, duration: 'Several days or weeks', capacity: 6, price: 17000, status: 'Published', image: 'misty-fjord-ak.jpg', description: 'Kayaks, glaciers, seaplane tours and wine tastings, on a route drawn up around you.', features: ['Kayaks', 'Glaciers', 'Seaplane tours', 'Wine tastings'] },
 ];
 const DESTINATIONS = [
-  { name: SEA, region: 'Washington', lat: 47.6, lon: -122.35, status: 'Published', image: 'skyline-night.webp', gallery: ['bell-harbor.jpg', 'bridge-sunset.webp'], description: 'City skyline, the Ballard Locks and quiet harbors an hour from the dock.', highlights: ['Lake Union', 'Ballard Locks', 'Elliott Bay'], itinerary: 'Works as a half day, a full day or a first night.' },
-  { name: SJI, region: 'Washington', lat: 48.5, lon: -122.95, status: 'Published', image: 'roche-harbor-dusk.webp', gallery: ['orcas.webp'], description: 'Sheltered channels, small harbor towns and a good chance of whales.', highlights: ['Roche Harbor', 'Friday Harbor', 'Sucia Island'], itinerary: 'Three nights lets guests see two islands without rushing.' },
-  { name: VIC, region: 'British Columbia', lat: 48.85, lon: -123.5, status: 'Published', image: 'victoria.webp', gallery: ['butchart-gardens.webp'], description: 'Gardens, markets and a harbor city. Passports needed.', highlights: ['Victoria Inner Harbour', 'Butchart Gardens', 'Salt Spring Island'], itinerary: 'Clear customs on the first afternoon, then head for the islands.' },
-  { name: DES, region: 'British Columbia', lat: 50.15, lon: -124.7, status: 'Published', image: 'toba-inlet.webp', gallery: ['chatterbox-falls.webp'], description: 'Warm summer swimming below steep, snow-topped mountains.', highlights: ['Toba Inlet', 'Chatterbox Falls', 'Teakerne Arm'], itinerary: 'Allow a week from Seattle. Best from July to September.' },
-  { name: AK, region: 'Alaska', lat: 57.8, lon: -134, status: 'Draft', image: 'dawes-glacier.webp', gallery: [], description: 'Glaciers, bears and long summer light.', highlights: ['Dawes Glacier', 'Tracy Arm', 'Pack Creek'], itinerary: 'Ten nights, with guests joining in Juneau.' },
+  { id: 'seattle', page: 'seattle-puget-sound', name: SEA, short: 'Seattle', region: 'Washington', lat: 47.6, lon: -122.35, status: 'Published', time: 'Half a day to two weeks', image: 'bell-harbor.jpg', gallery: [], description: 'Cast off from Lake Union, drop twenty feet through the Ballard Locks, and the Sound opens in front of you. The skyline stays in view for an evening, or falls away behind you for a week of small harbors.', highlights: ['Ballard Locks: Ride a working landmark from fresh water to salt, beside the salmon ladder.', 'Lake Washington: Waterfront estates, the long floating bridge and Husky Stadium, then Lake Union at sunset.', 'Bainbridge Island: Forest walks at the Bloedel Reserve and the shops and cafes of Winslow.', 'Port Townsend: Victorian streets, galleries and the trails of Fort Worden.', 'Gig Harbor and Poulsbo: Two small harbor towns, one maritime and one proudly Norwegian.'], itinerary: 'Works as a half day, a full day or a first night.' },
+  { id: 'sanjuan', page: 'san-juan-islands', name: SJI, short: 'San Juans', region: 'Washington', lat: 48.5, lon: -122.95, status: 'Published', time: 'A long weekend or more', image: 'wake.jpg', gallery: [], description: 'Green islands, quiet coves and orcas in the channels between them. Days here are for kayaks and trails, and evenings for a marina dinner or the chef’s table on board.', highlights: ['Roche Harbor: A historic resort with restaurants, a spa, kayaking and nature trails.', 'Friday Harbor: Boutiques, waterfront dining and the San Juan Islands Museum of Art.', 'Orcas Island: The village of Eastsound, and the view from the top of Mount Constitution.', 'Sucia Island: A marine park reached only by water.'], itinerary: 'Three nights lets guests see two islands without rushing.' },
+  { id: 'victoria', page: 'british-columbia', name: VIC, short: 'Victoria', region: 'British Columbia', lat: 48.85, lon: -123.5, status: 'Published', time: 'Several days', image: 'west-vancouver-island.jpg', gallery: [], description: 'Cross into British Columbia for two harbor cities with a chain of unhurried islands between them. Beyond, the west coast of Vancouver Island faces the open Pacific.', highlights: ['Victoria: The Inner Harbour, the Empress and the Royal BC Museum, all a short walk from the dock.', 'The Butchart Gardens: Fifty-five acres of gardens on Brentwood Bay.', 'Salt Spring Island: Artisans and the farmers’ market at Ganges.', 'Vancouver: Stanley Park, Granville Island Market and the lights of Gastown.', 'Tofino: Rainforest, surf and Pacific Rim National Park Reserve.'], itinerary: 'Clear customs on the first afternoon, then head for the islands.' },
+  { id: 'desolation', page: 'desolation-sound', name: DES, short: 'Desolation Sound', region: 'British Columbia', lat: 50.15, lon: -124.7, status: 'Published', time: 'A week or more', image: 'bc-sunrise.jpg', gallery: [], description: 'Fjords cut by glaciers, with water warm enough for a swim in summer. Few roads reach this far, so most of what you see here is seen only from a boat.', highlights: ['Princess Louisa Inlet: Chatterbox Falls drops 120 feet at the head of a granite fjord.', 'Toba Inlet: Waterfalls, pale glacier-fed water and grizzly bears fishing for salmon.', 'Bute Inlet: Granite walls, old-growth forest and icefields above.', 'Dent Island Lodge: Dinner, a hot tub and jet boats through the tidal rapids.'], itinerary: 'Best from July to September.' },
+  { id: 'alaska', page: 'southeast-alaska', name: AK, short: 'Alaska', region: 'Alaska', lat: 55.6, lon: -131.6, status: 'Published', time: 'Two weeks or more', image: 'misty-fjord-ak.jpg', gallery: [], description: 'The far end of the Inside Passage. Glaciers meet the sea, humpbacks feed in the channels, and the crew knows where to anchor when the light is still up at ten.', highlights: ['Misty Fjords: Sheer walls rising out of still water.', 'Glacier Bay: Watch the ice from the bow, at a safe distance.', 'Pack Creek: Brown bears in the wild on Admiralty Island.'], itinerary: 'Guests can join part way, in Ketchikan.' },
 ];
 const EVENTS = [
-  { name: 'Holiday boat parade', type: 'Seasonal', date: '2026-12-19', time: '17:30', location: 'Lake Union', capacity: 12, status: 'Full', related: AZ, image: 'parade-lights.webp', description: 'Follow the lit-up fleet around the lake, with dinner on board.' },
-  { name: 'New Year’s Eve on the water', type: 'Seasonal', date: '2026-12-31', time: '20:00', location: 'Elliott Bay', capacity: 10, status: 'Open', related: OCCASION, image: 'independence-day.jpg', description: 'Dinner at anchor and a front-row view of the fireworks.' },
-  { name: 'Winter sunset series', type: 'Sunset experience', date: '2027-01-23', time: '15:45', location: 'Shilshole Bay', capacity: 8, status: 'Open', related: SUNSET, image: 'couple-sunset.webp', description: 'A short evening cruise with warm drinks and small plates.' },
-  { name: 'Grace Kim anniversary dinner', type: 'Private celebration', date: '2026-09-26', time: '18:00', location: 'Lake Washington', capacity: 12, status: 'Full', related: OCCASION, image: 'dinner-plate.webp', description: 'A private dinner for twelve.' },
-  { name: 'Independence Day fireworks', type: 'Seasonal', date: '2026-07-04', time: '19:00', location: 'Lake Union', capacity: 12, status: 'Full', related: AZ, image: 'independence-day.jpg', description: 'Anchored for the Lake Union show.' },
+  { id: 'opening', name: 'Opening Day', when: 'May', status: 'Published', spaces: 'Open', type: 'Seasonal', date: '2027-05-01', time: '10:00', location: 'Montlake Cut', capacity: 12, related: LAKE, image: 'marina-aerial.webp', description: 'Boating season begins with a parade of decorated boats and the Windermere Cup rowing races.' },
+  { id: 'july4', name: 'Independence Day', when: 'July 4', status: 'Published', spaces: 'Open', type: 'Seasonal', date: '2027-07-04', time: '19:00', location: 'Lake Union', capacity: 12, related: PARTY, image: 'independence-day.jpg', description: 'Fireworks over Lake Union, with dinner and drinks on deck.' },
+  { id: 'seafair', page: 'seafair', name: 'Seafair', when: 'August', status: 'Published', spaces: 'Open', type: 'Seasonal', date: '2027-08-01', time: '10:00', location: 'Lake Washington', capacity: 12, related: LAKE, image: 'seafair.jpg', description: 'Jets overhead and hydroplanes on Lake Washington, seen from the Seafair log boom.' },
+  { id: 'game', name: 'Game days', when: 'Autumn', status: 'Published', spaces: 'Open', type: 'Seasonal', date: '2027-09-11', time: '12:00', location: 'Husky Stadium', capacity: 12, related: LAKE, image: 'husky-stadium.webp', description: 'Cruise to Husky Stadium, or start a Seahawks game on the water near Lumen Field.' },
+  { id: 'holiday', page: 'holiday-cruises', name: 'Holiday boat parades', when: 'December', status: 'Published', spaces: 'Open', type: 'Seasonal', date: '2026-12-19', time: '17:30', location: 'Lake Union', capacity: 12, related: SUNSET, image: 'parade-lights.webp', description: 'Boats strung with lights, carols across the water and something warm to drink.' },
+  { id: 'newyear', page: 'holiday-cruises', name: 'New Year’s Eve', when: 'December 31', status: 'Published', spaces: 'Open', type: 'Seasonal', date: '2026-12-31', time: '20:00', location: 'Elliott Bay', capacity: 12, related: SUNSET, image: 'skyline-night.webp', description: 'Dinner, music and the midnight fireworks from the best seat in the city.' },
 ];
 
 /* guest, yacht, service, destination, departure, return, guests, status, payment, total, booked on, requests */
 const BOOKINGS = [
-  ['Alex Morgan', AZ, MULTI, SJI, '2026-05-22', '2026-05-26', 6, 'Completed', 'Paid', 48000, '2026-01-14', 'Two kayaks on board, please.'],
-  ['Priya Nair', SO, DAY, SEA, '2026-04-18', '2026-04-18', 10, 'Completed', 'Paid', 14500, '2026-01-27', 'Vegetarian lunch for the whole party.'],
-  ['Daniel Carter', HO, SUNSET, SEA, '2026-06-06', '2026-06-06', 8, 'Completed', 'Paid', 9800, '2026-02-09', ''],
-  ['Hannah Lindqvist', AZ, OCCASION, SEA, '2026-07-04', '2026-07-04', 12, 'Completed', 'Paid', 21000, '2026-02-20', 'A good spot for the Lake Union fireworks.'],
-  ['Sophia Bennett', SO, MULTI, DES, '2026-07-18', '2026-07-25', 6, 'Completed', 'Paid', 92000, '2026-03-03', 'Time for a swim every afternoon.'],
-  ['Marcus Oyelaran', AZ, MULTI, AK, '2026-08-08', '2026-08-18', 6, 'Completed', 'Paid', 138000, '2026-03-17', 'Glacier helicopter trip for four.'],
-  ['Elena Ruiz', HO, DAY, SEA, '2026-07-11', '2026-07-11', 8, 'Cancelled', 'Refunded', 12500, '2026-04-02', ''],
-  ['Alex Morgan', SO, SUNSET, SEA, '2026-08-21', '2026-08-21', 10, 'Completed', 'Paid', 10400, '2026-05-12', ''],
-  ['Tom Whitaker', HO, MULTI, VIC, '2026-09-10', '2026-09-14', 6, 'Completed', 'Paid', 51000, '2026-05-29', 'Afternoon at Butchart Gardens.'],
-  ['Grace Kim', AZ, OCCASION, SEA, '2026-09-26', '2026-09-26', 12, 'Completed', 'Paid', 23500, '2026-06-16', 'Anniversary dinner. The guest is bringing the cake.'],
-  ['Daniel Carter', SO, PRIVATE, SJI, '2026-10-09', '2026-10-12', 4, 'Completed', 'Paid', 39000, '2026-07-22', ''],
-  ['Olivia Grant', HO, DAY, SEA, '2026-10-17', '2026-10-17', 6, 'Cancelled', 'Unpaid', 12500, '2026-08-19', ''],
-  ['Sophia Bennett', AZ, OCCASION, SEA, '2026-12-17', '2026-12-20', 6, 'In Progress', 'Paid', 46000, '2026-09-08', 'Follow the holiday boat parade on Saturday.'],
-  ['James Thornton', SO, OCCASION, SJI, '2026-12-30', '2027-01-02', 6, 'Confirmed', 'Partially Paid', 44000, '2026-10-05', 'New Year’s Eve dinner at anchor. One guest has a shellfish allergy.'],
-  ['Nadia Haddad', HO, SUNSET, SEA, '2026-12-27', '2026-12-27', 8, 'Confirmed', 'Paid', 11200, '2026-10-27', 'A proposal is planned, so please keep it quiet.'],
-  ['Ben Castellano', AZ, DAY, SEA, '2027-02-13', '2027-02-13', 10, 'Confirmed', 'Partially Paid', 15800, '2026-11-10', 'Company outing. Needs an invoice.'],
-  ['Alex Morgan', AZ, MULTI, VIC, '2027-05-14', '2027-05-18', 6, 'Awaiting Deposit', 'Deposit Pending', 52000, '2026-11-24', 'Same cabin layout as last May.'],
-  ['Mei Tanaka', SO, PRIVATE, SJI, '2027-06-03', '2027-06-07', 5, 'Quote Sent', 'Unpaid', 47000, '2026-12-04', 'Whale watching is the priority.'],
-  ['Lucas Ferreira', AZ, MULTI, AK, '2027-07-10', '2027-07-20', 6, 'Under Review', 'Unpaid', 142000, '2026-12-11', 'Flexible by a week either way.'],
-  ['Isabel Moore', HO, DAY, SEA, '2027-04-24', '2027-04-24', 8, 'New Inquiry', 'Unpaid', 13900, '2026-12-16', 'Birthday lunch, two children on board.'],
+  ['Alex Morgan', VOYAGER, NORTH, SJI, '2026-05-22', '2026-05-26', 6, 'Completed', 'Paid', 48000, '2026-01-14', 'Two kayaks on board, please.'],
+  ['Priya Nair', VOYAGER, LAKE, SEA, '2026-04-18', '2026-04-18', 10, 'Completed', 'Paid', 14500, '2026-01-27', 'Vegetarian lunch for the whole party.'],
+  ['Daniel Carter', VOYAGER, SUNSET, SEA, '2026-06-06', '2026-06-06', 8, 'Completed', 'Paid', 9800, '2026-02-09', ''],
+  ['Hannah Lindqvist', VOYAGER, PARTY, SEA, '2026-07-04', '2026-07-04', 12, 'Completed', 'Paid', 21000, '2026-02-20', 'A good spot for the Lake Union fireworks.'],
+  ['Sophia Bennett', VOYAGER, NORTH, DES, '2026-07-18', '2026-07-25', 6, 'Completed', 'Paid', 92000, '2026-03-03', 'Time for a swim every afternoon.'],
+  ['Marcus Oyelaran', VOYAGER, NORTH, AK, '2026-08-08', '2026-08-18', 6, 'Completed', 'Paid', 138000, '2026-03-17', 'Glacier helicopter trip for four.'],
+  ['Elena Ruiz', VOYAGER, LAKE, SEA, '2026-07-11', '2026-07-11', 8, 'Cancelled', 'Refunded', 12500, '2026-04-02', ''],
+  ['Alex Morgan', VOYAGER, SUNSET, SEA, '2026-08-21', '2026-08-21', 10, 'Completed', 'Paid', 10400, '2026-05-12', ''],
+  ['Tom Whitaker', VOYAGER, NORTH, VIC, '2026-09-10', '2026-09-14', 6, 'Completed', 'Paid', 51000, '2026-05-29', 'Afternoon at Butchart Gardens.'],
+  ['Grace Kim', VOYAGER, PARTY, SEA, '2026-09-26', '2026-09-26', 12, 'Completed', 'Paid', 23500, '2026-06-16', 'Anniversary dinner. The guest is bringing the cake.'],
+  ['Daniel Carter', VOYAGER, NORTH, SJI, '2026-10-09', '2026-10-12', 4, 'Completed', 'Paid', 39000, '2026-07-22', ''],
+  ['Olivia Grant', VOYAGER, LAKE, SEA, '2026-10-17', '2026-10-17', 6, 'Cancelled', 'Unpaid', 12500, '2026-08-19', ''],
+  ['Sophia Bennett', VOYAGER, SOUND, SEA, '2026-12-17', '2026-12-20', 6, 'In Progress', 'Paid', 46000, '2026-09-08', 'Follow the holiday boat parade on Saturday.'],
+  ['James Thornton', VOYAGER, NORTH, SJI, '2026-12-30', '2027-01-02', 6, 'Confirmed', 'Partially Paid', 44000, '2026-10-05', 'New Year’s Eve dinner at anchor. One guest has a shellfish allergy.'],
+  ['Nadia Haddad', VOYAGER, SUNSET, SEA, '2026-12-27', '2026-12-27', 8, 'Confirmed', 'Paid', 11200, '2026-10-27', 'A proposal is planned, so please keep it quiet.'],
+  ['Ben Castellano', VOYAGER, LAKE, SEA, '2027-02-13', '2027-02-13', 10, 'Confirmed', 'Partially Paid', 15800, '2026-11-10', 'Company outing. Needs an invoice.'],
+  ['Alex Morgan', VOYAGER, NORTH, VIC, '2027-05-14', '2027-05-18', 6, 'Awaiting Deposit', 'Deposit Pending', 52000, '2026-11-24', 'Same cabin layout as last May.'],
+  ['Mei Tanaka', VOYAGER, NORTH, SJI, '2027-06-03', '2027-06-07', 5, 'Quote Sent', 'Unpaid', 47000, '2026-12-04', 'Whale watching is the priority.'],
+  ['Lucas Ferreira', VOYAGER, NORTH, AK, '2027-07-10', '2027-07-20', 6, 'Under Review', 'Unpaid', 142000, '2026-12-11', 'Flexible by a week either way.'],
+  ['Isabel Moore', VOYAGER, BRUNCH, SEA, '2027-04-24', '2027-04-24', 8, 'New Inquiry', 'Unpaid', 13900, '2026-12-16', 'Birthday lunch, two children on board.'],
 ].map(([guest, yacht, service, destination, depart, ret, guests, status, payment, total, booked, requests], i) => ({
   id: refFor(i + 1), guest, yacht, service, destination, depart, ret, guests, status, payment, total, booked, requests,
   ...contact(guest),
@@ -74,13 +80,13 @@ const BOOKINGS = [
 
 /* guest, yacht, service, preferred date, guests, received, status, message */
 const INQUIRIES = [
-  ['Rosa Delgado', HO, SUNSET, '2027-01-09', 6, '2026-12-18', 'New', 'We would love an evening on the water for my mother’s 70th birthday. Is January too cold to sit outside?'],
-  ['Peter Vance', SO, PRIVATE, '2027-06-18', 8, '2026-12-17', 'New', 'Looking at three or four nights in the San Juans with another family. Two of the children are under ten.'],
-  ['Amara Osei', AZ, OCCASION, '2027-05-29', 12, '2026-12-15', 'Contacted', 'Small wedding reception after a ceremony in Seattle. We would need space for a musician.'],
-  ['Henrik Solberg', AZ, MULTI, '2027-07-24', 6, '2026-12-14', 'Qualified', 'Interested in Desolation Sound for about a week. We are experienced sailors and would like to kayak most days.'],
-  ['Isabel Moore', HO, DAY, '2027-04-24', 8, '2026-12-11', 'Converted', 'A birthday lunch for eight, two of them children.'],
-  ['Chloe Martin', SO, MULTI, '2027-08-07', 6, '2026-12-03', 'Quote Sent', 'Victoria and the Gulf Islands, five nights, flexible on dates in August.'],
-  ['Robert Hale', HO, DAY, '2026-12-05', 14, '2026-11-20', 'Closed', 'Team day for fourteen people in early December.'],
+  ['Rosa Delgado', VOYAGER, SUNSET, '2027-01-09', 6, '2026-12-18', 'New', 'We would love an evening on the water for my mother’s 70th birthday. Is January too cold to sit outside?'],
+  ['Peter Vance', VOYAGER, NORTH, '2027-06-18', 6, '2026-12-17', 'New', 'Looking at three or four nights in the San Juans with another family. Two of the children are under ten.'],
+  ['Amara Osei', VOYAGER, WEDDING, '2027-05-29', 6, '2026-12-15', 'Contacted', 'Small wedding reception after a ceremony in Seattle. We would need space for a musician.'],
+  ['Henrik Solberg', VOYAGER, NORTH, '2027-07-24', 6, '2026-12-14', 'Qualified', 'Interested in Desolation Sound for about a week. We are experienced sailors and would like to kayak most days.'],
+  ['Isabel Moore', VOYAGER, BRUNCH, '2027-04-24', 8, '2026-12-11', 'Converted', 'A birthday lunch for eight, two of them children.'],
+  ['Chloe Martin', VOYAGER, NORTH, '2027-08-07', 6, '2026-12-03', 'Quote Sent', 'Victoria and the Gulf Islands, five nights, flexible on dates in August.'],
+  ['Robert Hale', VOYAGER, LAKE, '2026-12-05', 14, '2026-11-20', 'Closed', 'Team day for fourteen people in early December.'],
 ].map(([guest, yacht, service, date, guests, received, status, message], i) => ({
   id: 'INQ-2026-0' + (46 - i), guest, yacht, service, date, guests, received, status, message, ...contact(guest),
   booking: status === 'Converted' ? 'VYG-2026-020' : '', notes: [],
@@ -171,6 +177,7 @@ function validateBooking(b) {
   const yacht = YACHTS.find(y => y.name === b.yacht);
   if (!b.yacht) e.yacht = 'Add a yacht first.';
   if (!Number.isInteger(b.guests) || b.guests < 1) e.guests = 'Enter a whole number, at least 1.';
+  else if (yacht && b.ret > b.depart && b.guests > yacht.sleeps) e.guests = `${b.yacht} sleeps up to ${yacht.sleeps} guests overnight.`;
   else if (yacht && b.guests > yacht.capacity) e.guests = `${b.yacht} takes up to ${yacht.capacity} guests.`;
   if (!(b.total >= 0)) e.total = 'Enter an estimate of 0 or more.';
   return e;

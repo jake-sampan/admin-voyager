@@ -101,11 +101,11 @@ function openModal(html, focus) {
 }
 
 let toastTimer;
-function toast(text) {
+function toast(text, note = 'Demo only. Changes are not saved to a live system.') {
   const t = $('#toast');
   // everything outside an open dialog is inert, so the message has to live in the dialog on top
   ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(t);
-  t.innerHTML = `${esc(text)}<small>Demo only. Changes are not saved to a live system.</small>`;
+  t.innerHTML = `${esc(text)}<small>${note}</small>`;
   t.showPopover();
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.matches(':popover-open') && t.hidePopover(), 4500);

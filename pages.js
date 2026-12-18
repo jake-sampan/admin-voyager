@@ -44,7 +44,7 @@ ${panel('c6', 'Revenue', 'Sample payments received, by month booked, 2026', mont
 ${panel('', 'Recent bookings', '', bookingTable([...BOOKINGS].reverse().slice(0, 5)), link('bookings', 'All bookings'))}
 <div class="grid">
 ${panel('c4', 'Recent inquiries', '', rows(INQUIRIES.slice(0, 4).map(i => `<li><a href="#/inquiries/${i.id}"><span><b>${esc(i.guest)}</b><small>${esc(i.service)}, ${date(i.received, SHORT)}</small></span>${badge(i.status)}</a></li>`)), link('inquiries', 'Inquiries'))}
-${panel('c4', 'Upcoming events', '', rows(EVENTS.filter(e => !isPast(e)).sort(COLLECTIONS.events.sort).slice(0, 4).map(e => row(e.name, `${esc(e.location)}, ${e.status.toLowerCase()}`, `<span class="num">${date(e.date, SHORT)}</span>`))), link('events', 'Events'))}
+${panel('c4', 'Upcoming events', '', rows(EVENTS.filter(e => !isPast(e)).sort(COLLECTIONS.events.sort).slice(0, 4).map(e => row(e.name, `${esc(e.location)}, ${COLLECTIONS.events.label(e).toLowerCase()}`, `<span class="num">${date(e.date, SHORT)}</span>`))), link('events', 'Events'))}
 ${panel('c4', 'Quick actions', '', rows(['<button class="link" data-act="create">Create booking</button>', '<button class="link" data-act="item" data-key="yachts">Add yacht</button>', '<button class="link" data-act="item" data-key="destinations">Add destination</button>', link('form', 'Manage booking form')].map(a => `<li>${a}</li>`)))}
 </div>`;
 }

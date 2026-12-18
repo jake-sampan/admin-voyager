@@ -1,9 +1,10 @@
 /* Yachts, charter services, destinations and events. Each is a list of records plus the fields that edit them,
-   so one page, one form and one delete serve all four. ref names the fields elsewhere that hold a record's name. */
+   so one page, one form and one delete serve all four. ref names the fields elsewhere that hold a record's name.
+   site is the public page that shows them, and fields marked staff are not shown there. */
 const PUBLISHED = ['Published', 'Draft'];
 const isPast = e => e.date < TODAY;
 const tagList = list => `<ul class="tags">${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-const priceFrom = r => `<span>From <b>${money(r.price)}</b> (sample)</span>`;
+const priceFrom = r => `<span>From <b>${money(r.price)}</b></span>`;
 
 /* what the bookings say about a yacht today */
 function yachtAvailability(name) {
@@ -14,88 +15,114 @@ function yachtAvailability(name) {
 
 const COLLECTIONS = {
   yachts: {
-    title: 'Yachts', one: 'yacht', list: YACHTS, ref: 'yacht', tabs: ['All', ...PUBLISHED], intro: 'The yachts guests can charter.',
-    card: r => `<p>${esc(r.type)}. ${yachtAvailability(r.name)}.</p><dl class="specs">${[['Guests', r.capacity], ['Length', `${r.feet} ft`], ['Cabins', r.cabins]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`,
+    title: 'Yachts', one: 'yacht', list: YACHTS, ref: 'yacht', site: 'yacht.html', tabs: ['All', ...PUBLISHED], intro: 'The yachts guests can charter.',
+    card: r => `<p>${esc(r.type)}. ${yachtAvailability(r.name)}.</p><dl class="specs">${[['Day guests', r.capacity], ['Overnight', r.sleeps], ['Length', `${r.feet} ft`], ['Cabins', r.cabins]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`,
     foot: priceFrom,
     fields: [
       { name: 'name', label: 'Yacht name', required: true, wide: true },
-      { name: 'type', label: 'Type', type: 'select', options: ['Motor yacht', 'Express yacht', 'Sailing yacht', 'Catamaran'] },
-      { name: 'status', label: 'Status', type: 'select', options: PUBLISHED },
+      { name: 'headline', label: 'Headline', wide: true },
       { name: 'description', label: 'Description', type: 'textarea', wide: true },
-      { name: 'capacity', label: 'Guest capacity', type: 'number', min: 1, whole: true },
-      { name: 'cabins', label: 'Cabins', type: 'number', whole: true },
+      { name: 'status', label: 'Status', type: 'select', options: PUBLISHED },
       { name: 'feet', label: 'Length in feet', type: 'number', min: 1 },
-      { name: 'price', label: 'Starting price in USD (sample)', type: 'number' },
+      { name: 'capacity', label: 'Day guests', type: 'number', min: 1, whole: true },
+      { name: 'sleeps', label: 'Overnight guests', type: 'number', whole: true },
+      { name: 'cabins', label: 'Staterooms', type: 'number', whole: true },
       { name: 'amenities', label: 'Amenities, one per line', type: 'lines' },
-      { name: 'availability', label: 'Availability notes', type: 'textarea' },
-      { name: 'image', label: 'Featured image', type: 'image', wide: true },
-      { name: 'gallery', label: 'Gallery', type: 'gallery' },
+      { name: 'image', label: 'Featured image (Voyager’s page shows her deck tour instead)', type: 'image', wide: true },
+      { name: 'type', label: 'Type', type: 'select', options: ['Motor yacht', 'Express yacht', 'Sailing yacht', 'Catamaran'], staff: true },
+      { name: 'price', label: 'Starting price in USD', type: 'number', staff: true },
+      { name: 'availability', label: 'Availability notes', type: 'textarea', wide: true, staff: true },
+      { name: 'gallery', label: 'Gallery', type: 'gallery', staff: true },
     ],
   },
   services: {
-    title: 'Charter services', one: 'service', list: SERVICES, ref: 'service', tabs: ['All', ...PUBLISHED], wide: true, intro: 'The kinds of trip guests can choose.',
+    title: 'Charter services', one: 'service', list: SERVICES, ref: 'service', site: 'experiences.html', tabs: ['All', ...PUBLISHED], wide: true, intro: 'The kinds of trip guests can choose.',
     card: r => `<p>${esc(r.description)}</p>${tagList(r.features)}`,
-    foot: r => `<span>${esc(r.duration)}</span>${priceFrom(r)}`,
+    foot: r => `<span>${esc(r.duration)}</span><span>Up to ${r.capacity} guests</span>${priceFrom(r)}`,
     fields: [
       { name: 'name', label: 'Title', required: true, wide: true },
       { name: 'description', label: 'Description', type: 'textarea', wide: true },
-      { name: 'duration', label: 'Duration', required: true },
-      { name: 'price', label: 'Starting price in USD (sample)', type: 'number' },
-      { name: 'features', label: 'Included, one per line', type: 'lines' },
-      { name: 'status', label: 'Status', type: 'select', options: PUBLISHED },
+      { name: 'duration', label: 'Duration', type: 'select', options: ['Half day', 'Half day or full day', 'Full day', 'Several days or weeks'] },
+      { name: 'capacity', label: 'Guests, up to', type: 'number', min: 1, whole: true },
+      { name: 'status', label: 'Status', type: 'select', options: PUBLISHED, wide: true },
       { name: 'image', label: 'Image', type: 'image', wide: true },
+      { name: 'price', label: 'Starting price in USD', type: 'number', staff: true },
+      { name: 'features', label: 'Features, one per line', type: 'lines', staff: true },
     ],
   },
   destinations: {
-    title: 'Destinations', one: 'destination', list: DESTINATIONS, ref: 'destination', tabs: ['All', ...PUBLISHED], intro: 'The places featured on the public website.',
+    title: 'Destinations', one: 'destination', list: DESTINATIONS, ref: 'destination', site: 'destinations.html', tabs: ['All', ...PUBLISHED], intro: 'The places featured on the public website.',
     above: destinationMap,
-    card: r => `<p>${esc(r.region)}</p><p>${esc(r.description)}</p>${tagList(r.highlights)}`,
+    card: r => `<p>${esc(r.region)}</p><p>${esc(r.description)}</p>${tagList(r.highlights.map(h => h.split(':')[0]))}`,
     foot: () => '',
     fields: [
       { name: 'name', label: 'Destination name', required: true, wide: true },
-      { name: 'region', label: 'Region', required: true },
+      { name: 'short', label: 'Short name for the route line' },
+      { name: 'region', label: 'Region, which groups the menu', required: true },
+      { name: 'time', label: 'Time to allow', required: true },
       { name: 'status', label: 'Status', type: 'select', options: PUBLISHED },
       { name: 'description', label: 'Short description', type: 'textarea', wide: true },
-      { name: 'highlights', label: 'Highlights, one per line', type: 'lines' },
-      { name: 'itinerary', label: 'Itinerary notes', type: 'textarea' },
-      { name: 'lat', label: 'Latitude for the map', type: 'number', min: 46, max: 60 },
-      { name: 'lon', label: 'Longitude for the map', type: 'number', min: -138, max: -121 },
+      { name: 'highlights', label: 'Highlights, one per line, as Place: what to do there', type: 'lines', wide: true },
+      { name: 'lat', label: 'Latitude, which sets the order', type: 'number', min: 46, max: 60 },
       { name: 'image', label: 'Featured image', type: 'image', wide: true },
-      { name: 'gallery', label: 'Gallery', type: 'gallery' },
+      { name: 'lon', label: 'Longitude for the map preview', type: 'number', min: -138, max: -121, staff: true },
+      { name: 'itinerary', label: 'Itinerary notes', type: 'textarea', staff: true },
+      { name: 'gallery', label: 'Gallery', type: 'gallery', staff: true },
     ],
   },
   events: {
-    title: 'Events', one: 'event', list: EVENTS, tabs: ['Upcoming', 'Past', 'All'], wide: true, intro: 'Seasonal cruises, private celebrations and evenings on the water.',
+    title: 'Events', one: 'event', list: EVENTS, site: 'experiences.html#year', tabs: ['Upcoming', 'Past', 'All'], wide: true, intro: 'Seasonal cruises, private celebrations and evenings on the water.',
     sort: (a, b) => a.date.localeCompare(b.date),
-    label: r => isPast(r) ? 'Past' : r.status,
+    label: r => r.status === 'Draft' ? 'Draft' : isPast(r) ? 'Past' : r.spaces,
     card: r => `<p><b>${date(r.date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}, ${clock(r.time)}</b>, ${esc(r.location)}</p><p>${esc(r.description)}</p>`,
     foot: r => `<span>${esc(r.type)}</span><span>Up to ${r.capacity} guests</span>${r.related ? `<span>${esc(r.related)}</span>` : ''}`,
     fields: [
       { name: 'name', label: 'Event name', required: true, wide: true },
-      { name: 'type', label: 'Type', type: 'select', options: ['Seasonal', 'Sunset experience', 'Private celebration'] },
-      { name: 'status', label: 'Availability', type: 'select', options: ['Open', 'Full', 'Cancelled'] },
-      { name: 'date', label: 'Date', type: 'date', required: true },
-      { name: 'time', label: 'Start time', type: 'time', required: true },
-      { name: 'location', label: 'Location', required: true },
-      { name: 'capacity', label: 'Guest capacity', type: 'number', min: 1, whole: true },
-      { name: 'related', label: 'Related yacht or service', type: 'select', any: 'None', options: () => [...names(YACHTS), ...names(SERVICES)], wide: true },
       { name: 'description', label: 'Description', type: 'textarea', wide: true },
-      { name: 'image', label: 'Featured image', type: 'image', wide: true },
+      { name: 'when', label: 'When, as guests read it', required: true },
+      { name: 'date', label: 'Planned date, which sets the order', type: 'date', required: true },
+      { name: 'status', label: 'Status', type: 'select', options: PUBLISHED },
+      { name: 'spaces', label: 'Availability', type: 'select', options: ['Open', 'Full', 'Cancelled'] },
+      { name: 'image', label: 'Featured image (homepage)', type: 'image', wide: true },
+      { name: 'type', label: 'Type', type: 'select', options: ['Seasonal', 'Sunset experience', 'Private celebration'], staff: true },
+      { name: 'time', label: 'Start time', type: 'time', required: true, staff: true },
+      { name: 'location', label: 'Location', required: true, staff: true },
+      { name: 'capacity', label: 'Guest capacity', type: 'number', min: 1, whole: true, staff: true },
+      { name: 'related', label: 'Related yacht or service', type: 'select', any: 'None', options: () => [...names(YACHTS), ...names(SERVICES)], wide: true, staff: true },
     ],
   },
 };
 const collectionView = {}; // each page's search and tab
-let itemCount = 0;
-for (const [key, c] of Object.entries(COLLECTIONS)) {
-  collectionView[key] = { q: '', tab: c.tabs[0] };
-  for (const r of c.list) r.id = `item-${++itemCount}`;
+for (const [key, c] of Object.entries(COLLECTIONS)) collectionView[key] = { q: '', tab: c.tabs[0] };
+
+/* The public site is served from the same address, so it can read what is saved here and show it.
+   shortcut: edits stay in this browser; a shared database is needed before other visitors can see them. */
+const PUBLIC_SITE = '../voyager/', CONTENT = 'voyager-content';
+function saveContent() {
+  try {
+    localStorage.setItem(CONTENT, JSON.stringify(Object.fromEntries(Object.entries(COLLECTIONS).map(([key, c]) => [key, c.list]))));
+    return true;
+  } catch { return false; } // private windows can refuse storage
 }
+const savedToast = (text, note) => toast(text, saveContent() ? note : 'This browser blocked saving, so the public site will not show it.');
+try {
+  const saved = JSON.parse(localStorage.getItem(CONTENT));
+  if (saved) for (const [key, c] of Object.entries(COLLECTIONS)) {
+    for (const r of saved[key]) { const was = c.list.find(x => x.id === r.id); if (was && was.name !== r.name) renameEverywhere(c, was.name, r.name); }
+    c.list.splice(0, c.list.length, ...saved[key]);
+  }
+} catch { localStorage.removeItem(CONTENT); } // unreadable, so start from the original content
+actions['content-reset'] = async () => {
+  if (!await confirmDialog('Restore the original content?', 'Every change to yachts, services, destinations and events in this browser will be lost.', 'Restore original', 'Keep my changes')) return;
+  localStorage.removeItem(CONTENT);
+  location.reload();
+};
 
 function clock(t) { return new Date(`2026-01-01T${t}Z`).toLocaleTimeString('en-US', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' }); }
 
 function collectionPage(key) {
   const c = COLLECTIONS[key];
-  return pageHead(c.title, c.intro, `<button class="btn" data-act="item" data-key="${key}">${icon('plus')}Add ${c.one}</button>`) + `
+  return pageHead(c.title, `${c.intro} <a class="link" href="${PUBLIC_SITE}${c.site}" target="_blank">See them on the public site</a>`, `<button class="btn" data-act="item" data-key="${key}">${icon('plus')}Add ${c.one}</button>`) + `
 ${c.above ? `<div id="above">${c.above()}</div>` : ''}
 <form class="tools" id="collection" data-key="${key}">${field('q', 'Search', `<input ATTRS type="search" value="${esc(collectionView[key].q)}" autocomplete="off">`)}${segment('item-tab', c.tabs, collectionView[key].tab, 'Show')}</form>
 <div id="results">${collectionResults(key)}</div>`;
@@ -125,7 +152,7 @@ function destinationMap() {
   const x = d => (d.lon + 138) * 22 + 40, y = d => (60 - d.lat) * 30 + 20;
   const label = d => { // to the left when another dot sits close by on the right
     const left = DESTINATIONS.some(o => o !== d && o.lon > d.lon && Math.abs(o.lat - d.lat) < .8);
-    return `<text x="${x(d) + (left ? -13 : 13)}" y="${y(d) + 5}" text-anchor="${left ? 'end' : 'start'}">${esc(d.name)}</text>`;
+    return `<text x="${x(d) + (left ? -13 : 13)}" y="${y(d) + 5}" text-anchor="${left ? 'end' : 'start'}">${esc(d.short || d.name)}</text>`;
   };
   const route = [...DESTINATIONS].sort((a, b) => a.lat - b.lat);
   return `<section class="panel map"><div><h2>Map preview</h2><p>Each destination at its real position, south to north. An interactive map can replace this one later.</p></div>
@@ -138,20 +165,25 @@ ${DESTINATIONS.map(d => `<circle class="${slug(d.status)}" cx="${x(d)}" cy="${y(
 /* add or edit */
 actions.item = el => {
   const { key, id } = el.dataset, c = COLLECTIONS[key], r = c.list.find(x => x.id === id);
+  const fields = staff => c.fields.filter(d => !!d.staff === staff).map(d => renderField(d, r ? r[d.name] : d.type === 'number' ? d.min ?? 0 : d.options === PUBLISHED ? 'Draft' : '')).join('');
   openModal(`<form id="item" data-key="${key}" data-id="${id || ''}" novalidate>${dialogHead('modal', r ? `Edit ${esc(r.name)}` : `Add ${c.one}`)}
-<div class="form">${c.fields.map(d => renderField(d, r ? r[d.name] : d.type === 'number' ? d.min ?? 0 : d.name === 'status' && d.options === PUBLISHED ? 'Draft' : '')).join('')}</div>
+<div class="form"><h3 class="wide">On the public site</h3>${fields(false)}<h3 class="wide">For staff only</h3>${fields(true)}</div>
 <div class="dlg-foot">${r ? `<button class="btn outline delete" type="button" data-act="item-delete" data-key="${key}" data-id="${id}">Delete</button>` : ''}<button class="btn outline" type="button" data-act="close">Cancel</button><button class="btn">${r ? 'Save changes' : `Add ${c.one}`}</button></div></form>`, '[name=name]');
 };
 forms.item = f => {
   const { key, id } = f.dataset, c = COLLECTIONS[key], r = c.list.find(x => x.id === id);
   const v = readForm(f, c.fields, v => c.list.some(x => x !== r && x.name.toLowerCase() === v.name.toLowerCase()) ? { name: `Another ${c.one} already has this name.` } : {});
   if (!v) return;
-  if (r) { renameEverywhere(c, r.name, v.name); Object.assign(r, v); }
-  else { c.list.push({ ...v, id: `item-${++itemCount}` }); Object.assign(collectionView[key], { q: '', tab: 'All' }); }
+  if (r) {
+    renameEverywhere(c, r.name, v.name);
+    // the menu and homepage word some records their own way, so they need to know which fields staff have changed
+    const edited = Object.keys(v).filter(k => String(v[k]) !== String(r[k]));
+    Object.assign(r, v, { edited: [...new Set([...(r.edited || []), ...edited])] });
+  } else { c.list.push({ ...v, id: `added-${Date.now().toString(36)}` }); Object.assign(collectionView[key], { q: '', tab: 'All' }); }
   $('#modal').close();
   if (location.hash !== `#/${key}`) history.pushState(null, '', `#/${key}`);
   refresh();
-  toast(r ? `${v.name} updated.` : `${v.name} added.`);
+  savedToast(r ? `${v.name} updated.` : `${v.name} added.`, v.status === 'Draft' ? 'Saved as a draft, so the public site does not show it.' : 'Saved. The public site shows it in this browser only.');
 };
 /* bookings, inquiries and events hold names, so a new name has to reach them */
 function renameEverywhere(c, from, to) {
@@ -161,9 +193,9 @@ function renameEverywhere(c, from, to) {
 actions['item-delete'] = async el => {
   const { key, id } = el.dataset, c = COLLECTIONS[key], r = c.list.find(x => x.id === id);
   const used = c.ref ? BOOKINGS.filter(b => b[c.ref] === r.name).length : 0;
-  if (!await confirmDialog(`Delete ${esc(r.name)}?`, `${used ? `${used} booking${used > 1 ? 's' : ''} will keep the name. ` : ''}Refreshing the page brings it back.`, `Delete ${c.one}`, `Keep ${c.one}`)) return;
+  if (!await confirmDialog(`Delete ${esc(r.name)}?`, `${used ? `${used} booking${used > 1 ? 's' : ''} will keep the name. ` : ''}It also leaves the public site in this browser. ${r.id.startsWith('added-') ? 'You cannot undo this.' : 'Restoring the original content from the help menu brings it back.'}`, `Delete ${c.one}`, `Keep ${c.one}`)) return;
   c.list.splice(c.list.indexOf(r), 1);
   $('#modal').close();
   refresh('[data-act=item]');
-  toast(`${r.name} deleted.`);
+  savedToast(`${r.name} deleted.`, 'Removed from the public site in this browser only.');
 };
